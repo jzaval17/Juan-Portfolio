@@ -1,25 +1,20 @@
-// app/layout.js
 import Header from "./components/Header";
-import DarkModeToggle from "./components/DarkModeToggle";
 import "./globals.css";
-import AppContainer from "./components/AppContainer";
-
 export const metadata = {
-  title: "Juan Zavala — Portfolio",
-  description: "Portfolio of Juan Zavala, fourth-year CS student at Cal Poly",
+  title: "Juan Zavala — IT & Systems",
+  description:
+    "Juan Zavala, Information Systems Specialist at Kern Medical. IT operations, endpoint support, cloud infrastructure, and hardware and software projects.",
 };
-
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head />
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         <Header />
-        <DarkModeToggle />
-        <main className="container">
-          <AppContainer>
-            {children}
-          </AppContainer>
+        <main id="main" className="container">
+          {children}
         </main>
       </body>
     </html>

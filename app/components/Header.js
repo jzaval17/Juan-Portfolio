@@ -1,52 +1,20 @@
-"use client";
 import Link from "next/link";
-import styles from "./styles/Header.module.css";
-
 export default function Header() {
   return (
-    <header className={styles.header}>
-      {/* Left: Social Icons */}
-      <div className={styles.socials}>
-        <a
-          href="https://github.com/jzaval17"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.iconLink}
-        >
-          <img
-            src="/github-logo.png"
-            alt="GitHub"
-            className={styles.icon}
-          />
-        </a>
-        <a
-          href="https://www.linkedin.com/in/jz805/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.iconLink}
-        >
-          <img
-            src="/linkedin-logo.png"
-            alt="LinkedIn"
-            className={styles.icon}
-          />
-        </a>
-      </div>
-
-      {/* Center: Your Name (site “logo”) */}
-      <div className={styles.center}>
-        <Link href="/" className={styles.logo}>
-          Juan Zavala
-        </Link>
-      </div>
-
-      {/* Right: Nav Links (“About Me” & “Resume”) */}
-      <nav className={styles.nav}>
-        <a href="#about" className={styles.link}>
-          About Me
-        </a>
-        <Link href="/resume" className={styles.link}>
-          Resume
+    <header className="header">
+      <Link className="brand" href="/" aria-label="Juan Zavala home">
+        <b>
+          <em>&lt;</em>jz<em>/&gt;</em>
+        </b>
+        <span>JUAN ZAVALA</span>
+      </Link>
+      <nav aria-label="Main navigation">
+        <Link href="/#experience">Experience</Link>
+        <Link href="/#projects">Projects</Link>
+        <Link className="nav-about" href="/#about">About</Link>
+        <Link href="/resume">Résumé</Link>
+        <Link className="nav-contact" href="/#contact">
+          Let’s talk ↗
         </Link>
       </nav>
     </header>
