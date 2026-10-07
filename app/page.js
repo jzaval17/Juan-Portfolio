@@ -43,6 +43,7 @@ const sideProjects = [
     text: "Historic NOAA data, regression and SVM forecasting, and an interactive dashboard for exploring sea level trends.",
     tags: ["Python", "Scikit-learn", "Streamlit"],
     metric: "0.93 test-set R²",
+    link: "https://github.com/jzaval17/DATA-301/tree/main/proj1",
   },
 ];
 
@@ -368,7 +369,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  About CostQuest ↗
+                  {project.kind === "COMPUTER VISION" ? "About CostQuest ↗" : "View project ↗"}
                 </a>
               )}
             </article>
