@@ -3,6 +3,16 @@ import SystemVisual from "./components/SystemVisual";
 const infrastructureProjects = [
   {
     n: "01",
+    kind: "FEATURED / LINUX HOMELAB",
+    title: "Raspberry Pi 5 homelab & automation",
+    text: "Built a Docker-based Linux homelab with Prometheus, Grafana, and service monitoring. Automated consistent backups and isolated restore checks, then added a Python control dashboard with bounded CPU/memory tests and temperature-aware case automation.",
+    tags: ["Linux", "Docker", "Python", "systemd", "Prometheus", "Grafana"],
+    visual: "homelab",
+    repo: "https://github.com/jzaval17/raspberry-pi-homelab",
+    highlights: ["SHA256 verification + SQLite restore checks", "Thermal safeguards + scheduled hardware controls"],
+  },
+  {
+    n: "02",
     kind: "MONITORING & OPERATIONS",
     title: "Infrastructure monitoring system",
     text: "Built Prometheus and PromQL dashboards for CPU, memory, disk, network, and system health. A Raspberry Pi centralizes monitoring for Windows and Linux, with automated resource and availability alerts.",
@@ -11,7 +21,7 @@ const infrastructureProjects = [
     highlights: ["Windows + Linux monitoring", "Discord webhook alerts"],
   },
   {
-    n: "02",
+    n: "03",
     kind: "CLOUD INFRASTRUCTURE",
     title: "Cloud infrastructure deployment",
     text: "Deployed a Linux server on AWS EC2 with SSH key-based authentication and VPC networking. Hosted a public-facing web service and validated availability, connectivity, and infrastructure performance.",
@@ -117,6 +127,8 @@ function InfrastructureVisual({ type }) {
       <span className="visual-label">
         {type === "cloud"
           ? "CLOUD / DEPLOYMENT TOPOLOGY"
+          : type === "homelab"
+          ? "LINUX / RECOVERY / AUTOMATION"
           : "OBSERVABILITY / SYSTEM HEALTH"}
       </span>
       {type === "cloud" ? (
@@ -128,6 +140,23 @@ function InfrastructureVisual({ type }) {
             <strong>LINUX SERVER</strong>
             <span>EC2 → WEB SERVICE</span>
           </div>
+        </div>
+      ) : type === "homelab" ? (
+        <div className="monitor-chart">
+          <div className="monitor-sources">
+            <span>DOCKER SERVICES</span>
+            <span>PYTHON CONTROLS</span>
+            <span>SYSTEMD TIMERS</span>
+          </div>
+          <svg viewBox="0 0 500 100">
+            <path
+              d="M0 75 H75 V45 H150 V25 H250 V45 H350 V65 H425 V75 H500"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          </svg>
+          <span className="monitor-alert">SNAPSHOT → CHECKSUM → ISOLATED RESTORE</span>
         </div>
       ) : (
         <div className="monitor-chart">
@@ -150,6 +179,8 @@ function InfrastructureVisual({ type }) {
       <span className="visual-bottom">
         {type === "cloud"
           ? "SECURE ACCESS / NETWORK CONNECTIVITY"
+          : type === "homelab"
+          ? "RASPBERRY PI 5 / TESTED GUARDRAILS"
           : "PROMETHEUS / GRAFANA / ALERTMANAGER"}
       </span>
     </div>
@@ -200,11 +231,11 @@ export default function Home() {
           <span>systems deployed at Cal Poly</span>
         </div>
         <div className="monitoring-highlight">
-          <strong>System monitoring</strong>
-          <span>Prometheus · Grafana · automated alerts</span>
+          <strong>Raspberry Pi homelab</strong>
+          <span>Linux · verified backups · hardware automation</span>
         </div>
-        <a href="#monitoring-project">
-          Explore monitoring project. <span aria-hidden="true">↓</span>
+        <a href="#homelab-project">
+          Explore the Pi project.
         </a>
       </div>
       <div className="stack">
@@ -329,7 +360,7 @@ export default function Home() {
           {infrastructureProjects.map((project) => (
             <article
               className="project"
-              id={project.visual === "monitoring" ? "monitoring-project" : undefined}
+              id={project.visual === "homelab" ? "homelab-project" : project.visual === "monitoring" ? "monitoring-project" : undefined}
               key={project.n}
             >
               <InfrastructureVisual type={project.visual} />
@@ -346,6 +377,16 @@ export default function Home() {
                   ))}
                 </ul>
                 <Tags items={project.tags} />
+                {project.repo && (
+                  <a
+                    className="project-link"
+                    href={project.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View source and validation on GitHub
+                  </a>
+                )}
               </div>
             </article>
           ))}
