@@ -1,4 +1,6 @@
 import SystemVisual from "./components/SystemVisual";
+import ExperienceItem from "./components/ExperienceItem";
+import Image from "next/image";
 
 const infrastructureProjects = [
   {
@@ -34,6 +36,7 @@ const infrastructureProjects = [
 const sideProjects = [
   {
     title: "Tower detection · CostQuest",
+    image: "/projects/tower-detection.webp",
     kind: "COMPUTER VISION",
     text: "Satellite imagery preprocessing and Mask R-CNN detection for towers, shadows, and buildings.",
     tags: ["Python", "Mask R-CNN"],
@@ -42,6 +45,7 @@ const sideProjects = [
   },
   {
     title: "Pawsitive Studying",
+    image: "/projects/pawsitive-studying.webp",
     kind: "SOFTWARE DEVELOPMENT",
     text: "Backend development and engagement analysis for a study companion that helps students stay focused.",
     tags: ["React Native", "Express", "MongoDB", "Azure"],
@@ -49,6 +53,7 @@ const sideProjects = [
   },
   {
     title: "Sea level rise prediction",
+    image: "/projects/sea-level.webp",
     kind: "DATA SCIENCE",
     text: "Historic NOAA data, regression and SVM forecasting, and an interactive dashboard for exploring sea level trends.",
     tags: ["Python", "Scikit-learn", "Streamlit"],
@@ -61,6 +66,7 @@ const experience = [
   {
     role: "Information Systems Specialist",
     company: "Kern Medical",
+    logo: "/logos/kern-medical.png",
     location: "Bakersfield, CA",
     dates: "NOV 2025 – PRESENT",
     current: true,
@@ -73,6 +79,8 @@ const experience = [
   {
     role: "IT Support Lead",
     company: "Cal Poly Information Technology Services",
+    logo: "/logos/calpoly-shield.svg",
+    logoStyle: "calpoly-logo",
     location: "San Luis Obispo, CA",
     dates: "MAY 2024 – JUN 2025",
     bullets: [
@@ -84,6 +92,8 @@ const experience = [
   {
     role: "IT Operations Engineer Intern",
     company: "DormMe",
+    logo: "/logos/dormme.jpg",
+    logoStyle: "dormme-logo",
     location: "San Luis Obispo, CA",
     dates: "JAN – JUN 2025",
     bullets: [
@@ -95,6 +105,8 @@ const experience = [
   {
     role: "Machine Learning Researcher",
     company: "Cal Poly · AI for Search & Rescue",
+    logo: "/logos/calpoly-shield.svg",
+    logoStyle: "calpoly-logo",
     location: "San Luis Obispo, CA",
     dates: "JAN – JUN 2025",
     bullets: [
@@ -105,6 +117,8 @@ const experience = [
   {
     role: "Student Lead",
     company: "Cal Poly University Housing",
+    logo: "/logos/calpoly-shield.svg",
+    logoStyle: "calpoly-logo",
     location: "San Luis Obispo, CA",
     dates: "JUN – SEP 2023",
     bullets: ["Coordinated move-in logistics and led more than 30 volunteers."],
@@ -265,37 +279,14 @@ export default function Home() {
           </div>
           <p>
             Healthcare support.
-            <br />
+            <br />{" "}
             Campus IT. Production operations.
           </p>
         </div>
         <div className="experience-layout">
           <div className="experience">
             {experience.map((job, index) => (
-              <details key={job.role} open={index === 0}>
-                <summary>
-                  <span>
-                    <strong>
-                      {job.role}
-                      {job.current && (
-                        <span className="current-badge">CURRENT</span>
-                      )}
-                    </strong>
-                    <small>{job.company}</small>
-                  </span>
-                  <span>+</span>
-                </summary>
-                <div className="detail">
-                  <p className="date">
-                    {job.dates} · {job.location}
-                  </p>
-                  <ul>
-                    {job.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
+              <ExperienceItem key={job.role} job={job} initiallyOpen={index === 0} />
             ))}
           </div>
           <aside
@@ -352,7 +343,7 @@ export default function Home() {
           </div>
           <p>
             Hands-on work in cloud systems
-            <br />
+            <br />{" "}
             and infrastructure visibility.
           </p>
         </div>
@@ -398,6 +389,10 @@ export default function Home() {
         <div className="side-projects">
           {sideProjects.map((project) => (
             <article className="side-project" key={project.title}>
+              <div className="side-project-cover" aria-hidden="true">
+                <Image src={project.image} alt="" width={960} height={640}
+                  sizes="(max-width: 720px) 100vw, 33vw" unoptimized />
+              </div>
               <p className="kicker">{project.kind}</p>
               <h3>{project.title}</h3>
               <p>{project.text}</p>
