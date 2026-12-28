@@ -1,6 +1,7 @@
 import SystemVisual from "./components/SystemVisual";
 import ExperienceItem from "./components/ExperienceItem";
 import Image from "next/image";
+import Link from "next/link";
 
 const infrastructureProjects = [
   {
@@ -164,6 +165,7 @@ function InfrastructureVisual({ type }) {
           </div>
           <svg viewBox="0 0 500 100">
             <path
+              pathLength="1"
               d="M0 75 H75 V45 H150 V25 H250 V45 H350 V65 H425 V75 H500"
               fill="none"
               stroke="currentColor"
@@ -181,6 +183,7 @@ function InfrastructureVisual({ type }) {
           </div>
           <svg viewBox="0 0 500 100">
             <path
+              pathLength="1"
               d="M0 75 L40 75 L55 35 L70 70 L130 68 L145 20 L160 60 L230 62 L245 42 L260 60 L320 65 L340 30 L355 62 L420 60 L435 15 L450 55 L500 53"
               fill="none"
               stroke="currentColor"
@@ -211,9 +214,8 @@ export default function Home() {
             JUAN ZAVALA / INFORMATION SYSTEMS SPECIALIST
           </p>
           <h1>
-            Systems online.
-            <br />
-            <em>People connected.</em>
+            <span className="headline-line"><span>Systems online.</span></span>{" "}
+            <span className="headline-line"><em>People connected.</em></span>
           </h1>
           <p className="intro">
             I’m Juan. I connect the dots between infrastructure and the people
@@ -249,7 +251,7 @@ export default function Home() {
           <span>Linux · verified backups · hardware automation</span>
         </div>
         <a href="#homelab-project">
-          Explore the Pi project.
+          Explore the Pi project. <span aria-hidden="true">↓</span>
         </a>
       </div>
       <div className="stack">
@@ -452,9 +454,9 @@ export default function Home() {
             <p>Bakersfield College · Dual Enrollment · 2020–2021</p>
             <p>Ridgeview High School · 2017–2021</p>
           </details>
-          <a className="project-link" href="/resume">
+          <Link className="project-link" href="/resume">
             See the full résumé ↗
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -486,7 +488,7 @@ export default function Home() {
           >
             LinkedIn ↗
           </a>
-          <a href="/resume">Résumé ↗</a>
+          <Link href="/resume">Résumé ↗</Link>
         </div>
       </section>
       <footer>

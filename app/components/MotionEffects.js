@@ -3,65 +3,61 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+const revealTargets = [
+  ".impact-strip", ".stack", ".section-heading", ".experience-item", ".capability",
+  ".project", ".side-project", ".secondary-heading", ".about > div", ".contact > *",
+].join(", ");
 
 // Progressive enhancement: the server-rendered page is always fully readable.
 export default function MotionEffects() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname !== "/" || !("IntersectionObserver" in window)) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let observer;
-    let frame;
+    const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
     const animations = new Set();
 
-    function reveal(element, delay = 0, distance = 24) {
-      const animation = element.animate(
-        [{ opacity: 0, transform: `translateY(${distance}px)` },
-          { opacity: 1, transform: "translateY(0)" }],
-        { duration: 800, delay, easing: ease, fill: "backwards" },
-      );
+    function play(element, keyframes, duration, delay) {
+      const animation = element.animate(keyframes, { duration, delay, easing, fill: "backwards" });
       animations.add(animation);
-      animation.finished.then(() => animations.delete(animation), () => {});
+      animation.onfinish = animation.oncancel = () => animations.delete(animation);
     }
 
-    function stop() {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
+    // Start just before the fold. Never hide content already visible at hydration,
+    // on a restored scroll position, or after a jump to a link or keyboard focus.
+    let initial = true;
+    const observer = new IntersectionObserver((entries) => {
+      let stagger = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const element = entry.target;
+        observer.unobserve(element);
+        if (initial || preference.matches || entry.boundingClientRect.top < window.innerHeight * .75 ||
+            element.matches(":focus-within")) continue;
+
+        // Independent translate/scale leave hover transforms interruptible during entry.
+        const delay = Math.min(stagger++ * 55, 110);
+        play(element, { opacity: [0, 1], translate: ["0 16px", "0 0"] }, 600, delay);
+        const trace = element.querySelector(".monitor-chart path");
+        const cover = element.querySelector(".side-project-cover img");
+        if (trace) play(trace, { strokeDashoffset: [1, 0] }, 1050, delay + 120);
+        if (cover) play(cover, { scale: [1.065, 1] }, 950, delay);
+      }
+      initial = false;
+    }, { rootMargin: "0px 0px 12px" });
+
+    function cancel() {
       animations.forEach((animation) => animation.cancel());
       animations.clear();
     }
 
-    function start() {
-      stop();
-      if (preference.matches) return;
-      frame = requestAnimationFrame(() => {
-        document.querySelectorAll(".hero > div:first-child > *").forEach((element, index) => {
-          reveal(element, index * 85, 20);
-        });
-        const visual = document.querySelector(".system-visual");
-        if (visual) reveal(visual, 180, 30);
-
-        observer = new IntersectionObserver((entries) => {
-          const entering = entries.filter((entry) => entry.isIntersecting);
-          entering.forEach((entry, index) => {
-            // Never replay reveals when scrolling back or revisiting an anchor.
-            observer.unobserve(entry.target);
-            reveal(entry.target, Math.min(index * 70, 210));
-          });
-        }, { threshold: 0, rootMargin: "0px 0px -36px 0px" });
-
-        document.querySelectorAll(
-          ".impact-strip > *, .stack, .section-heading, .experience > details, .capability, .project, .side-project, .secondary-heading, .about > div, .contact > *",
-        ).forEach((element) => observer.observe(element));
-      });
-    }
-
-    start();
-    preference.addEventListener("change", start);
+    document.querySelectorAll(revealTargets).forEach((element) => observer.observe(element));
+    preference.addEventListener("change", cancel);
     return () => {
-      stop();
-      preference.removeEventListener("change", start);
+      observer.disconnect();
+      cancel();
+      preference.removeEventListener("change", cancel);
     };
   }, [pathname]);
 

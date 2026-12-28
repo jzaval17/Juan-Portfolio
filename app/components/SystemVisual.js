@@ -1,10 +1,10 @@
 import Image from "next/image";
 
 const nodes = [
-  { name: "Cloud", detail: "AWS / LINUX", icon: "cloud", position: "cloud-node" },
-  { name: "Endpoints", detail: "WINDOWS / MACOS", icon: "endpoint", position: "endpoint-node" },
-  { name: "Access", detail: "ACTIVE DIRECTORY", icon: "access", position: "access-node" },
-  { name: "Monitoring", detail: "PROMETHEUS / GRAFANA", icon: "monitor", position: "monitor-node" },
+  { name: "Cloud", detail: "AWS / LINUX", icon: "cloud", position: "cloud-node", route: "M250 190H124V81H88" },
+  { name: "Endpoints", detail: "WINDOWS / MACOS", icon: "endpoint", position: "endpoint-node", route: "M250 190H376V81H412" },
+  { name: "Access", detail: "ACTIVE DIRECTORY", icon: "access", position: "access-node", route: "M250 190H124V299H88" },
+  { name: "Monitoring", detail: "PROMETHEUS / GRAFANA", icon: "monitor", position: "monitor-node", route: "M250 190H376V299H412" },
 ];
 
 function NodeIcon({ type }) {
@@ -34,8 +34,10 @@ export default function SystemVisual() {
         <div className="orbit orbit-outer" aria-hidden="true" />
         <div className="orbit orbit-inner" aria-hidden="true" />
         <svg className="network-lines" viewBox="0 0 500 380" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M250 190H124V81H88M250 190H376V81H412M250 190H124V299H88M250 190H376V299H412" />
-          <path className="signal" d="M88 81H124V190H250H376V299H412" />
+          <path d={nodes.map((node) => node.route).join(" ")} />
+          {nodes.map((node) => (
+            <path key={node.name} className="signal" pathLength="100" d={node.route} />
+          ))}
           <circle cx="124" cy="190" r="3" /><circle cx="376" cy="190" r="3" />
         </svg>
         {nodes.map((node) => (

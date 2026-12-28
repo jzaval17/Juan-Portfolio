@@ -5,15 +5,12 @@ import { useEffect, useRef } from "react";
 
 export default function ExperienceItem({ job, initiallyOpen }) {
   const item = useRef(null);
-  const transition = useRef(null);
-  const contentTransition = useRef(null);
+  const transitions = useRef([]);
   const expanded = useRef(initiallyOpen);
 
   function settle() {
-    transition.current?.cancel();
-    contentTransition.current?.cancel();
-    transition.current = null;
-    contentTransition.current = null;
+    transitions.current.forEach((animation) => animation.cancel());
+    transitions.current = [];
     if (item.current) {
       item.current.open = expanded.current;
       item.current.dataset.expanded = String(expanded.current);
@@ -22,50 +19,63 @@ export default function ExperienceItem({ job, initiallyOpen }) {
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let width = window.innerWidth;
+    function handleResize() {
+      // Mobile browser chrome can change the viewport height mid-transition.
+      if (width !== window.innerWidth && transitions.current.length) settle();
+      width = window.innerWidth;
+    }
     preference.addEventListener("change", settle);
-    window.addEventListener("resize", settle);
+    window.addEventListener("resize", handleResize);
     return () => {
       settle();
       preference.removeEventListener("change", settle);
-      window.removeEventListener("resize", settle);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 
   function toggle(event) {
     event.preventDefault();
     const element = item.current;
-    const startHeight = element.getBoundingClientRect().height;
     expanded.current = !expanded.current;
-    transition.current?.cancel();
-    contentTransition.current?.cancel();
     element.dataset.expanded = String(expanded.current);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!element.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       settle();
+      return;
+    }
+
+    // Reverse from the displayed frame, including the text's current opacity.
+    if (transitions.current.length) {
+      // Calling reverse() at time zero would seek to the opposite end first.
+      if (transitions.current[0].currentTime === 0) {
+        settle();
+        return;
+      }
+      transitions.current.forEach((animation) => animation.reverse());
       return;
     }
 
     // Keep the native disclosure open until its closing animation finishes.
     element.open = true;
-    const summary = element.querySelector("summary");
     const content = element.querySelector(".detail");
-    const endHeight = expanded.current
-      ? element.getBoundingClientRect().height
-      : summary.getBoundingClientRect().height + 1;
-    const animation = element.animate(
-      [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
-      { duration: 360, easing: "cubic-bezier(.22, 1, .36, 1)" },
+    const openHeight = element.getBoundingClientRect().height;
+    const closedHeight = openHeight - content.getBoundingClientRect().height;
+    const timing = {
+      duration: expanded.current ? 380 : 310,
+      easing: getComputedStyle(element).getPropertyValue("--ease-in-out").trim(),
+      fill: "both",
+    };
+    const frames = (closed, open) => expanded.current ? [closed, open] : [open, closed];
+    const panel = element.animate({ height: frames(`${closedHeight}px`, `${openHeight}px`) }, timing);
+    const text = content.animate(
+      { opacity: frames(0, 1), transform: frames("translateY(-5px)", "translateY(0)") },
+      timing,
     );
-    transition.current = animation;
-    contentTransition.current = content.animate(
-      expanded.current
-        ? [{ opacity: .35, transform: "translateY(4px)" }, { opacity: 1, transform: "translateY(0)" }]
-        : [{ opacity: 1 }, { opacity: 0 }],
-      { duration: expanded.current ? 300 : 180, easing: "ease-out", fill: "backwards" },
-    );
-    animation.finished.then(() => {
-      if (transition.current === animation) settle();
-    }, () => {});
+    transitions.current = [panel, text];
+    panel.onfinish = () => {
+      if (transitions.current[0] === panel) settle();
+    };
   }
 
   return (
